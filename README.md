@@ -27,7 +27,7 @@ UMBRASINT is a local-first, CLI-first, evidence-driven open-source intelligence 
 Python 3.11 or newer is required.
 
 ```bash
-git clone https://github.com/umbrasint/umbrasint.git
+git clone https://github.com/NeoFuson/-UMBRASINT.git umbrasint
 cd umbrasint
 python -m venv .venv
 . .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -192,7 +192,7 @@ O UMBRASINT é uma plataforma de inteligência de fontes abertas (OSINT), orient
 É necessário ter Python 3.11 ou superior.
 
 ```bash
-git clone https://github.com/umbrasint/umbrasint.git
+git clone https://github.com/NeoFuson/-UMBRASINT.git umbrasint
 cd umbrasint
 python -m venv .venv
 . .venv/bin/activate          # Windows: .venv\Scripts\activate
