@@ -32,20 +32,198 @@ PDF_TEXT_WIDTH = PDF_PAGE_WIDTH - 2 * PDF_PAGE_MARGIN
 # real glyph widths avoids wrapping by a character count that is wider than the
 # printable area for the selected font and size.
 _HELVETICA_WIDTHS = (
-    278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278,
-    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556,
-    1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778,
-    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556,
-    333, 556, 556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
-    556, 556, 333, 500, 278, 556, 500, 722, 500, 500, 500, 334, 260, 334, 584,
+    278,
+    278,
+    355,
+    556,
+    556,
+    889,
+    667,
+    191,
+    333,
+    333,
+    389,
+    584,
+    278,
+    333,
+    278,
+    278,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    278,
+    278,
+    584,
+    584,
+    584,
+    556,
+    1015,
+    667,
+    667,
+    722,
+    722,
+    667,
+    611,
+    778,
+    722,
+    278,
+    500,
+    667,
+    556,
+    833,
+    722,
+    778,
+    667,
+    778,
+    722,
+    667,
+    611,
+    722,
+    667,
+    944,
+    667,
+    667,
+    611,
+    278,
+    278,
+    278,
+    469,
+    556,
+    333,
+    556,
+    556,
+    500,
+    556,
+    556,
+    278,
+    556,
+    556,
+    222,
+    222,
+    500,
+    222,
+    833,
+    556,
+    556,
+    556,
+    556,
+    333,
+    500,
+    278,
+    556,
+    500,
+    722,
+    500,
+    500,
+    500,
+    334,
+    260,
+    334,
+    584,
 )
 _HELVETICA_BOLD_WIDTHS = (
-    278, 333, 474, 556, 556, 889, 722, 238, 333, 333, 389, 584, 278, 333, 278, 278,
-    556, 556, 556, 556, 556, 556, 556, 556, 556, 556, 333, 333, 584, 584, 584, 611,
-    975, 722, 722, 722, 722, 667, 611, 778, 722, 278, 556, 722, 611, 833, 722, 778,
-    667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 333, 278, 333, 584, 556,
-    333, 556, 611, 556, 611, 556, 333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
-    611, 611, 389, 556, 333, 611, 556, 778, 556, 556, 500, 389, 280, 389, 584,
+    278,
+    333,
+    474,
+    556,
+    556,
+    889,
+    722,
+    238,
+    333,
+    333,
+    389,
+    584,
+    278,
+    333,
+    278,
+    278,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    556,
+    333,
+    333,
+    584,
+    584,
+    584,
+    611,
+    975,
+    722,
+    722,
+    722,
+    722,
+    667,
+    611,
+    778,
+    722,
+    278,
+    556,
+    722,
+    611,
+    833,
+    722,
+    778,
+    667,
+    778,
+    722,
+    667,
+    611,
+    722,
+    667,
+    944,
+    667,
+    667,
+    611,
+    333,
+    278,
+    333,
+    584,
+    556,
+    333,
+    556,
+    611,
+    556,
+    611,
+    556,
+    333,
+    611,
+    611,
+    278,
+    278,
+    556,
+    278,
+    889,
+    611,
+    611,
+    611,
+    611,
+    389,
+    556,
+    333,
+    611,
+    556,
+    778,
+    556,
+    556,
+    500,
+    389,
+    280,
+    389,
+    584,
 )
 _COURIER_WIDTH = 600
 
@@ -99,9 +277,7 @@ class ReportGenerator:
                 elif format == "pdf":
                     self._pdf(handle, investigation)
                 else:
-                    plugin_registry.report_formats[format](
-                        self.database, investigation, handle
-                    )
+                    plugin_registry.report_formats[format](self.database, investigation, handle)
             os.replace(temporary, destination)
             with suppress(OSError):
                 destination.chmod(0o600)
@@ -272,7 +448,9 @@ class ReportGenerator:
         handle.write("\n## Providers\n\n")
         runs = self.database.list_provider_runs(investigation.id)
         if runs:
-            handle.write("| Provider | Status | Target | Requests | Error |\n| --- | --- | --- | ---: | --- |\n")
+            handle.write(
+                "| Provider | Status | Target | Requests | Error |\n| --- | --- | --- | ---: | --- |\n"
+            )
             for run in runs:
                 handle.write(
                     f"| {self._md(run.get('provider'))} | {self._md(run.get('status'))} | "
@@ -303,18 +481,26 @@ class ReportGenerator:
             handle.write(f"- **Origin:** {self._md(item.data_origin.value)}\n\n")
             value = json.dumps(item.value, indent=2, ensure_ascii=False, default=str)
             if len(value) > 6000:
-                value = value[:6000] + "\n… truncated in report; full value remains in the JSON export."
+                value = (
+                    value[:6000] + "\n… truncated in report; full value remains in the JSON export."
+                )
             handle.write("~~~json\n" + value + "\n~~~\n\n")
         handle.write("## Relationships\n\n")
         entities = {item.id: item for item in self.database.list_entities(investigation.id)}
         relations = self.database.list_relationships(investigation.id)
         if relations:
-            handle.write("| Source | Relationship | Target | Evidence | Confidence |\n| --- | --- | --- | --- | ---: |\n")
+            handle.write(
+                "| Source | Relationship | Target | Evidence | Confidence |\n| --- | --- | --- | --- | ---: |\n"
+            )
             for relation in relations:
                 source = entities.get(relation.source_entity_id)
                 target = entities.get(relation.target_entity_id)
-                source_text = f"{source.type}:{source.value}" if source else relation.source_entity_id
-                target_text = f"{target.type}:{target.value}" if target else relation.target_entity_id
+                source_text = (
+                    f"{source.type}:{source.value}" if source else relation.source_entity_id
+                )
+                target_text = (
+                    f"{target.type}:{target.value}" if target else relation.target_entity_id
+                )
                 handle.write(
                     f"| {self._md(source_text)} | {self._md(relation.relationship_type)} | "
                     f"{self._md(target_text)} | `{self._md(relation.evidence_id)}` | "
@@ -467,13 +653,11 @@ class ReportGenerator:
                     # Tm sets an absolute text position. Using Td here would
                     # accumulate offsets and push every line outside the page.
                     operations.append(
-                        f"/{font} {size} Tf 1 0 0 1 48 {y:.2f} Tm "
-                        f"({self._pdf_escape(text)}) Tj"
+                        f"/{font} {size} Tf 1 0 0 1 48 {y:.2f} Tm ({self._pdf_escape(text)}) Tj"
                     )
                 y -= leading
             operations.append(
-                f"/F1 8 Tf 1 0 0 1 48 30 Tm "
-                f"(UMBRASINT - page {index} of {len(pages)}) Tj"
+                f"/F1 8 Tf 1 0 0 1 48 30 Tm (UMBRASINT - page {index} of {len(pages)}) Tj"
             )
             operations.append("ET")
             content = "\n".join(operations)
@@ -483,9 +667,7 @@ class ReportGenerator:
                 f"/Contents {content_object} 0 R >>"
             )
             objects.append(f"<< /Length {len(content)} >>\nstream\n{content}\nendstream")
-        objects[1] = (
-            f"<< /Type /Pages /Kids [{' '.join(page_refs)}] /Count {len(pages)} >>"
-        )
+        objects[1] = f"<< /Type /Pages /Kids [{' '.join(page_refs)}] /Count {len(pages)} >>"
         document = "%PDF-1.4\n%UMBRASINT\n"
         offsets: list[int] = []
         for number, body in enumerate(objects, start=1):
@@ -518,9 +700,7 @@ class ReportGenerator:
         return total * size / 1000.0
 
     @classmethod
-    def _pdf_wrap(
-        cls, text: str, font: str, size: float, max_width: float
-    ) -> list[str]:
+    def _pdf_wrap(cls, text: str, font: str, size: float, max_width: float) -> list[str]:
         """Greedy word wrap using real font metrics, splitting long tokens."""
         if not text:
             return [""]
