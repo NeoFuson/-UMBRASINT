@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="UMBRASINT is a local-first OSINT workspace for evidence-backed investigations, provenance review, and relationship analysis.">
+  <title>UMBRASINT · intelligence workspace</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <button class="icon-btn menu-toggle" id="menu-toggle" type="button" aria-label="Open investigation workspace" aria-expanded="false" aria-controls="sidebar">
+        <span class="hamburger" aria-hidden="true"><i></i><i></i><i></i></span>
+      </button>
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/static/logo.svg" alt="" width="38" height="38">
+        <span class="brand-copy">
+          <strong>UMBRASINT</strong>
+          <span>every shadow leaves a trace</span>
+        </span>
+      </a>
+      <span class="version-chip" id="version-chip">v—</span>
+      <div class="spacer"></div>
+      <div class="connection" id="connection-pill" data-state="connecting" role="status" aria-live="polite">
+        <span class="connection-dot" aria-hidden="true"></span>
+        <span id="connection-text">Connecting</span>
+      </div>
+      <button class="icon-btn" id="refresh-button" type="button" aria-label="Refresh workspace" title="Refresh workspace">
+        <span class="icon" data-icon="refresh" aria-hidden="true"></span>
+      </button>
+      <button class="icon-btn" id="settings-button" type="button" aria-label="Open settings" title="Settings">
+        <span class="icon" data-icon="settings" aria-hidden="true"></span>
+      </button>
+    </header>
+
+    <div class="auth-banner" id="authbar" hidden>
+      <span class="auth-copy"><strong>Authentication required.</strong> Paste the bearer token printed by <code>umbra web</code>.</span>
+      <input type="password" id="token-input" placeholder="Bearer token" autocomplete="off" aria-label="Bearer token">
+      <button class="btn small primary" id="token-save" type="button">Use token</button>
+    </div>
+
+    <div class="command-bar">
+      <form class="universal-search" id="universal-form" role="search">
+        <span class="icon" data-icon="search" aria-hidden="true"></span>
+        <label class="sr-only" for="universal-input">Universal indicator search</label>
+        <input type="search" id="universal-input" placeholder="Paste a domain, IP, URL, CVE, email, ASN, phone, hash, or username" autocomplete="off" spellcheck="false">
+        <button class="btn small primary" type="submit">Detect</button>
+      </form>
+      <p class="command-hint" id="universal-result" role="status" aria-live="polite">Automatic detection selects a module and normalizes the indicator locally. Nothing is queried until you run the investigation.</p>
+    </div>
+
+    <div class="workspace">
+      <div class="sidebar-scrim" id="sidebar-scrim" hidden></div>
+      <aside class="sidebar" id="sidebar" aria-label="Investigation workspace">
+        <section class="surface workspace-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Workspace</p>
+              <h2>New investigation</h2>
+            </div>
+            <span class="section-tag">local</span>
+          </div>
+
+          <form class="run-form" id="run-form" novalidate>
+            <div class="form-section">
+              <div class="step-head">
+                <span class="step-index">01</span>
+                <div>
+                  <h3>Investigation module</h3>
+                  <p>Choose the target type. Modules only expose implemented collection paths.</p>
+                </div>
+              </div>
+              <input type="hidden" id="run-module" value="">
+              <div class="module-grid" id="run-modules" role="radiogroup" aria-label="Investigation module">
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="step-head">
+                <span class="step-index">02</span>
+                <div>
+                  <h3>Target</h3>
+                  <p id="target-hint">Select a module to see accepted targets.</p>
+                </div>
+              </div>
+              <label class="field-label" for="run-target">Target value</label>
+              <div class="target-shell">
+                <span class="target-prefix" id="target-prefix" aria-hidden="true">›</span>
+                <input type="text" id="run-target" placeholder="Select a module first" autocomplete="off" spellcheck="false" aria-describedby="target-hint target-error" required>
+                <button class="text-btn" id="target-example" type="button">Use example</button>
+              </div>
+              <p class="field-error" id="target-error" hidden></p>
+            </div>
+
+            <details class="advanced" id="run-advanced">
+              <summary>
+                <span>Advanced options</span>
+                <span class="summary-meta">profile · privacy · providers</span>
+              </summary>
+              <div class="advanced-body">
+                <fieldset class="option-block">
+                  <legend>Execution</legend>
+                  <div class="option-grid">
+                    <div class="field">
+                      <label for="run-profile">Profile</label>
+                      <select id="run-profile">
+                        <option value="">Use configured default</option>
+                        <option value="lite">Lite — constrained hosts</option>
+                        <option value="balanced">Balanced</option>
+                        <option value="performance">Performance</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <label for="run-name">Case name</label>
+                      <input type="text" id="run-name" placeholder="Optional label" autocomplete="off" maxlength="160">
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset class="option-block">
+                  <legend>Privacy and consent</legend>
+                  <label class="check">
+                    <input type="checkbox" id="run-local">
+                    <span><strong>Local only</strong><small>Skip DNS and every external provider. Only local validation runs.</small></span>
+                  </label>
+                  <label class="check">
+                    <input type="checkbox" id="run-consent">
+                    <span><strong>External submission consent</strong><small>Only needed for providers that submit or share queried indicators.</small></span>
+                  </label>
+                </fieldset>
+
+                <fieldset class="option-block">
+                  <legend>Provider override</legend>
+                  <p class="field-note">Leave empty to use the module defaults. Selecting providers restricts this run.</p>
+                  <div class="provider-picker" id="run-providers" aria-label="Restrict providers"></div>
+                </fieldset>
+              </div>
+            </details>
+
+            <button class="btn primary run-btn" type="submit" id="run-submit">
+              <span class="icon" data-icon="play" aria-hidden="true"></span>
+              <span class="run-btn-label">Run investigation</span>
+            </button>
+
+            <div class="run-progress" id="run-progress" hidden>
+              <div class="run-progress-head"><span class="spinner" aria-hidden="true"></span><span id="run-progress-text">Collecting evidence…</span><span class="run-elapsed" id="run-elapsed">0s</span></div>
+              <div class="progress-track" id="run-track" aria-hidden="true"><i></i></div>
+              <progress class="run-meter" id="run-meter" max="1" hidden>0 of 0 providers</progress>
+              <p id="run-progress-note">Provider progress is reported by the backend as each query completes. Local collectors do not expose a percentage, so the bar stays indeterminate until provider work begins.</p>
+            </div>
+
+            <div class="notice" id="run-notice" hidden></div>
+          </form>
+        </section>
+
+        <section class="surface history-card">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Archive</p>
+              <h2>Investigation history</h2>
+            </div>
+            <button class="icon-btn small" id="reload-list" type="button" aria-label="Reload investigation history" title="Reload history">
+              <span class="icon" data-icon="refresh" aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="history-toolbar">
+            <input type="search" id="history-search" placeholder="Search target, type, or id" autocomplete="off" aria-label="Search investigation history">
+            <div class="history-filters">
+              <select id="history-status" aria-label="Filter history by status">
+                <option value="">All statuses</option>
+                <option value="completed">Completed</option>
+                <option value="partial">Partial</option>
+                <option value="running">Running</option>
+                <option value="failed">Failed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="pending">Pending</option>
+              </select>
+              <select id="history-sort" aria-label="Sort investigation history">
+                <option value="newest">Newest first</option>
+                <option value="oldest">Oldest first</option>
+                <option value="target">Target A–Z</option>
+              </select>
+            </div>
+          </div>
+          <div class="history-list" id="investigation-list">
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+            <div class="skeleton skeleton-row"></div>
+          </div>
+        </section>
+      </aside>
+
+      <main class="main" id="main">
+        <section class="empty-state" id="empty-state">
+          <div class="empty-orbit" aria-hidden="true">
+            <img class="empty-logo" src="/static/logo.svg" alt="" width="112" height="112">
+          </div>
+          <p class="eyebrow">Local intelligence console</p>
+          <h1>Every shadow leaves a trace.</h1>
+          <p class="empty-lead">Build an evidence-backed case from public sources, inspect provenance, and map only the relationships the data supports.</p>
+          <div class="empty-grid">
+            <div class="empty-feature">
+              <span class="icon" data-icon="layers" aria-hidden="true"></span>
+              <strong>Evidence first</strong>
+              <p>Observed, external, historical, and inferred data stay distinguishable.</p>
+            </div>
+            <div class="empty-feature">
+              <span class="icon" data-icon="graph" aria-hidden="true"></span>
+              <strong>Evidence-backed graph</strong>
+              <p>Every edge points to stored evidence. No invented associations.</p>
+            </div>
+            <div class="empty-feature">
+              <span class="icon" data-icon="shield" aria-hidden="true"></span>
+              <strong>Local by design</strong>
+              <p>SQLite storage, no telemetry, and no automatic file uploads.</p>
+            </div>
+          </div>
+          <div class="empty-steps">
+            <span><b>1</b> Pick a module</span>
+            <span><b>2</b> Enter a target</span>
+            <span><b>3</b> Audit the evidence</span>
+          </div>
+        </section>
+
+        <section class="case" id="detail" hidden>
+          <header class="case-head">
+            <div class="case-head-main">
+              <p class="eyebrow">Investigation case</p>
+              <div class="case-title-row">
+                <h1 id="detail-title">—</h1>
+                <span class="status-badge" id="detail-status">—</span>
+              </div>
+              <div class="case-meta" id="detail-meta"></div>
+            </div>
+            <div class="case-actions" aria-label="Export investigation">
+              <span class="action-label">Export</span>
+              <button class="btn small" data-report="html" type="button"><span class="icon" data-icon="file" aria-hidden="true"></span>HTML</button>
+              <button class="btn small" data-report="pdf" type="button"><span class="icon" data-icon="file" aria-hidden="true"></span>PDF</button>
+              <button class="btn small" data-report="md" type="button"><span class="icon" data-icon="terminal" aria-hidden="true"></span>MD</button>
+              <button class="btn small" data-report="json" type="button"><span class="icon" data-icon="braces" aria-hidden="true"></span>JSON</button>
+              <button class="btn small" data-report="csv" type="button"><span class="icon" data-icon="table" aria-hidden="true"></span>CSV</button>
+            </div>
+          </header>
+
+          <div class="metric-grid" id="metric-grid">
+            <article class="metric-card" data-metric="evidence">
+              <span class="metric-icon"><span class="icon" data-icon="file" aria-hidden="true"></span></span>
+              <div><strong id="stat-evidence">0</strong><span>Evidence</span></div>
+              <span class="info-dot" title="Stored evidence records, including the user-supplied target.">i</span>
+            </article>
+            <article class="metric-card" data-metric="entities">
+              <span class="metric-icon"><span class="icon" data-icon="nodes" aria-hidden="true"></span></span>
+              <div><strong id="stat-entities">0</strong><span>Entities</span></div>
+              <span class="info-dot" title="Distinct normalized entities discovered in this case.">i</span>
+            </article>
+            <article class="metric-card" data-metric="relationships">
+              <span class="metric-icon"><span class="icon" data-icon="graph" aria-hidden="true"></span></span>
+              <div><strong id="stat-relationships">0</strong><span>Relationships</span></div>
+              <span class="info-dot" title="Stored relationships, each linked to supporting evidence.">i</span>
+            </article>
+            <article class="metric-card" data-metric="providers">
+              <span class="metric-icon"><span class="icon" data-icon="pulse" aria-hidden="true"></span></span>
+              <div><strong id="stat-providers">0</strong><span>Provider runs</span></div>
+              <span class="info-dot" title="Provider executions recorded for this case, including skipped runs.">i</span>
+            </article>
+          </div>
+
+          <nav class="tabs" id="tabs" role="tablist" aria-label="Investigation views">
+            <button class="tab active" data-tab="overview" type="button" role="tab" aria-selected="true" aria-controls="panel-overview">Overview</button>
+            <button class="tab" data-tab="evidence" type="button" role="tab" aria-selected="false" aria-controls="panel-evidence">Evidence</button>
+            <button class="tab" data-tab="entities" type="button" role="tab" aria-selected="false" aria-controls="panel-entities">Entities</button>
+            <button class="tab" data-tab="graph" type="button" role="tab" aria-selected="false" aria-controls="panel-graph">Graph</button>
+            <button class="tab" data-tab="timeline" type="button" role="tab" aria-selected="false" aria-controls="panel-timeline">Timeline</button>
+            <button class="tab" data-tab="notes" type="button" role="tab" aria-selected="false" aria-controls="panel-notes">Notes</button>
+            <button class="tab" data-tab="pivots" type="button" role="tab" aria-selected="false" aria-controls="panel-pivots">Pivots</button>
+            <button class="tab" data-tab="providers" type="button" role="tab" aria-selected="false" aria-controls="panel-providers">Providers</button>
+          </nav>
+
+          <div class="tab-panels">
+            <section class="panel" id="panel-overview" role="tabpanel">
+              <div class="overview-grid">
+                <section class="surface panel-card summary-card">
+                  <div class="panel-head"><div><p class="eyebrow">Executive</p><h2>Summary</h2></div></div>
+                  <div id="overview-summary"><div class="skeleton skeleton-block"></div></div>
+                </section>
+                <section class="surface panel-card coverage-card">
+                  <div class="panel-head"><div><p class="eyebrow">Collection</p><h2>Coverage</h2></div></div>
+                  <div id="overview-coverage"><div class="skeleton skeleton-block"></div></div>
+                </section>
+              </div>
+              <div class="overview-grid">
+                <section class="surface panel-card">
+                  <div class="panel-head"><div><p class="eyebrow">Signals</p><h2>Key findings</h2></div></div>
+                  <div id="overview-findings"><div class="skeleton skeleton-block"></div></div>
+                </section>
+                <section class="surface panel-card">
+                  <div class="panel-head"><div><p class="eyebrow">Distribution</p><h2>Entity types</h2></div></div>
+                  <div id="overview-entities"><div class="skeleton skeleton-block"></div></div>
+                </section>
+              </div>
+              <section class="surface panel-card">
+                <div class="panel-head"><div><p class="eyebrow">Caveats</p><h2>Operational notes</h2></div></div>
+                <div id="overview-notes"></div>
+              </section>
+              <details class="surface details-card">
+                <summary>Case metadata and recorded issues</summary>
+                <div id="overview-metadata"></div>
+              </details>
+            </section>
+
+            <section class="panel" id="panel-evidence" role="tabpanel" hidden>
+              <div class="panel-toolbar">
+                <label class="search-field">
+                  <span class="icon" data-icon="search" aria-hidden="true"></span>
+                  <input type="search" id="evidence-query" placeholder="Search entity, data type, or value" autocomplete="off" aria-label="Search evidence">
+                </label>
+                <select id="evidence-entity-type" aria-label="Filter evidence by entity type"><option value="">All entity types</option></select>
+                <select id="evidence-provider" aria-label="Filter evidence by provider"><option value="">All providers</option></select>
+                <select id="evidence-sort" aria-label="Sort evidence">
+                  <option value="oldest">Oldest first</option>
+                  <option value="newest">Newest first</option>
+                  <option value="confidence">Highest confidence</option>
+                  <option value="type">Data type</option>
+                </select>
+                <button class="btn small" id="evidence-apply" type="button">Apply</button>
+                <button class="btn small ghost" id="evidence-reset" type="button">Reset</button>
+                <span class="toolbar-count" id="evidence-count"></span>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Entity</th><th>Data type</th><th>Provider</th><th>Provenance</th><th>Confidence</th><th>Collected</th></tr></thead>
+                  <tbody id="evidence-body"><tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+                </table>
+              </div>
+              <div class="pagination">
+                <button class="btn small" id="evidence-prev" type="button">Previous</button>
+                <span id="evidence-page">—</span>
+                <button class="btn small" id="evidence-next" type="button">Next</button>
+              </div>
+            </section>
+
+            <section class="panel" id="panel-entities" role="tabpanel" hidden>
+              <div class="panel-toolbar">
+                <label class="search-field">
+                  <span class="icon" data-icon="search" aria-hidden="true"></span>
+                  <input type="search" id="entities-query" placeholder="Search entity value or type" autocomplete="off" aria-label="Search entities">
+                </label>
+                <select id="entities-type" aria-label="Filter entities by type"><option value="">All entity types</option></select>
+                <select id="entities-sort" aria-label="Sort entities">
+                  <option value="type">Type</option>
+                  <option value="value">Value A–Z</option>
+                  <option value="evidence">Most evidence</option>
+                  <option value="relationships">Most relationships</option>
+                </select>
+                <span class="toolbar-count" id="entities-count"></span>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Type</th><th>Value</th><th>Evidence</th><th>Relationships</th><th>First seen</th><th>Last seen</th></tr></thead>
+                  <tbody id="entities-body"><tr><td colspan="6"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel graph-panel" id="panel-graph" role="tabpanel" hidden>
+              <div class="panel-toolbar graph-toolbar">
+                <label class="search-field">
+                  <span class="icon" data-icon="search" aria-hidden="true"></span>
+                  <input type="search" id="graph-search" placeholder="Find an entity in the graph" autocomplete="off" aria-label="Search graph entities">
+                </label>
+                <select id="graph-relationship" aria-label="Filter graph relationships"><option value="">All relationships</option></select>
+                <button class="btn small" id="graph-path" type="button" aria-pressed="false"><span class="icon" data-icon="route" aria-hidden="true"></span>Path</button>
+                <div class="toolbar-group">
+                  <button class="icon-btn small" id="graph-zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+                  <button class="icon-btn small" id="graph-zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+                  <button class="icon-btn small" id="graph-fit" type="button" aria-label="Fit graph" title="Fit graph"><span class="icon" data-icon="fit" aria-hidden="true"></span></button>
+                  <button class="icon-btn small" id="graph-center" type="button" aria-label="Center graph" title="Center graph"><span class="icon" data-icon="target" aria-hidden="true"></span></button>
+                </div>
+              </div>
+              <div class="graph-shell" id="graph-shell">
+                <canvas id="graph" tabindex="0" aria-label="Relationship graph. Use the search field or click a node to inspect it."></canvas>
+                <div class="graph-empty" id="graph-empty" hidden>
+                  <span class="icon" data-icon="graph" aria-hidden="true"></span>
+                  <strong>No evidence-backed relationships</strong>
+                  <p>This case has entities but no stored relationship edges, or the current filters hide them.</p>
+                </div>
+                <aside class="graph-inspector" id="graph-detail" hidden aria-label="Graph selection details"></aside>
+                <div class="graph-hint" id="graph-hint">Scroll to zoom · drag background to pan · drag a node to reposition · click a node or edge</div>
+              </div>
+              <div class="graph-footer">
+                <div class="legend" id="graph-legend"></div>
+                <span class="graph-meta" id="graph-meta"></span>
+              </div>
+            </section>
+
+            <section class="panel" id="panel-timeline" role="tabpanel" hidden>
+              <div class="panel-toolbar">
+                <label class="search-field">
+                  <span class="icon" data-icon="search" aria-hidden="true"></span>
+                  <input type="search" id="timeline-query" placeholder="Search timeline events" autocomplete="off" aria-label="Search timeline">
+                </label>
+                <select id="timeline-kind" aria-label="Filter timeline by event kind">
+                  <option value="">All events</option>
+                  <option value="case">Case events</option>
+                  <option value="evidence">Evidence</option>
+                  <option value="provider">Provider runs</option>
+                  <option value="note">Notes</option>
+                </select>
+                <select id="timeline-source" aria-label="Filter timeline by source"><option value="">All sources</option></select>
+                <select id="timeline-provider" aria-label="Filter timeline by provider"><option value="">All providers</option></select>
+                <span class="toolbar-count" id="timeline-count"></span>
+              </div>
+              <div class="detail-list" id="timeline-list">
+                <div class="skeleton skeleton-row"></div>
+                <div class="skeleton skeleton-row"></div>
+              </div>
+            </section>
+
+            <section class="panel" id="panel-notes" role="tabpanel" hidden>
+              <section class="surface panel-card">
+                <div class="panel-head"><div><p class="eyebrow">Analyst workspace</p><h2>Case notes</h2></div></div>
+                <p class="field-note">Notes are stored locally with the investigation and included in the case timeline. They are analyst annotations, not evidence.</p>
+                <div class="inline-form">
+                  <textarea id="note-body" rows="4" maxlength="10000" placeholder="Record an observation, next step, or caveat…" aria-label="New case note"></textarea>
+                </div>
+                <div class="detail-actions">
+                  <button class="btn small primary" id="note-add" type="button">Add note</button>
+                  <span class="toolbar-count" id="notes-count"></span>
+                </div>
+                <div class="note-list" id="notes-list">
+                  <div class="skeleton skeleton-row"></div>
+                </div>
+              </section>
+            </section>
+
+            <section class="panel" id="panel-pivots" role="tabpanel" hidden>
+              <div class="panel-toolbar">
+                <div>
+                  <p class="eyebrow">Cross-search</p>
+                  <strong>Evidence-backed pivots</strong>
+                </div>
+                <button class="btn small" id="pivots-refresh" type="button"><span class="icon" data-icon="refresh" aria-hidden="true"></span>Refresh</button>
+                <span class="toolbar-count" id="pivots-count"></span>
+              </div>
+              <p class="field-note">Suggestions are derived from stored evidence and indicator syntax. They are not queried until you choose to run one.</p>
+              <div class="detail-list" id="pivots-list">
+                <div class="skeleton skeleton-row"></div>
+              </div>
+            </section>
+
+            <section class="panel" id="panel-providers" role="tabpanel" hidden>
+              <div class="panel-toolbar">
+                <label class="search-field">
+                  <span class="icon" data-icon="search" aria-hidden="true"></span>
+                  <input type="search" id="providers-query" placeholder="Search provider or error" autocomplete="off" aria-label="Search provider runs">
+                </label>
+                <select id="providers-status" aria-label="Filter provider runs by status">
+                  <option value="">All statuses</option>
+                  <option value="completed">Completed</option>
+                  <option value="failed">Failed</option>
+                  <option value="rate_limited">Rate limited</option>
+                  <option value="skipped">Skipped</option>
+                </select>
+                <span class="toolbar-count" id="providers-count"></span>
+              </div>
+              <div class="data-table-wrap">
+                <table class="data-table">
+                  <thead><tr><th>Provider</th><th>Status</th><th>Module</th><th>Evidence</th><th>Requests</th><th>Duration</th><th>Completed</th></tr></thead>
+                  <tbody id="providers-body"><tr><td colspan="7"><div class="skeleton skeleton-row"></div></td></tr></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog class="dialog" id="record-dialog" aria-labelledby="record-dialog-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow" id="record-dialog-eyebrow">Record</p><h2 id="record-dialog-title">Detail</h2></div>
+      <button class="icon-btn small" type="button" data-close-dialog aria-label="Close detail">✕</button>
+    </div>
+    <div class="dialog-body" id="record-dialog-body"></div>
+  </dialog>
+
+  <dialog class="dialog" id="settings-dialog" aria-labelledby="settings-dialog-title">
+    <div class="dialog-head">
+      <div><p class="eyebrow">Console</p><h2 id="settings-dialog-title">Settings</h2></div>
+      <button class="icon-btn small" type="button" data-close-dialog aria-label="Close settings">✕</button>
+    </div>
+    <div class="dialog-body">
+      <section class="dialog-section">
+        <h3>Backend connection</h3>
+        <div class="kv-list" id="settings-connection"></div>
+      </section>
+      <section class="dialog-section">
+        <h3>Bearer token</h3>
+        <p class="field-note">Stored in this browser session only. Tokens are never written into evidence or reports.</p>
+        <div class="inline-form">
+          <input type="password" id="settings-token" placeholder="Paste token" autocomplete="off" aria-label="Bearer token">
+          <button class="btn small primary" id="settings-token-save" type="button">Save</button>
+          <button class="btn small ghost" id="settings-token-clear" type="button">Clear</button>
+        </div>
+      </section>
+      <section class="dialog-section">
+        <h3>Privacy</h3>
+        <p class="field-note">UMBRASINT runs locally. The web console does not add telemetry, uploads, or third-party scripts.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

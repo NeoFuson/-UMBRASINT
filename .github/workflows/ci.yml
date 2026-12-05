@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[dev,web,metadata,keyring]"
+      - name: Lint
+        run: |
+          ruff format --check src tests
+          ruff check src tests
+      - name: Tests
+        run: python -m pytest -q
+      - name: CLI smoke test
+        run: |
+          umbra --json version
+          umbra --json doctor
+        env:
+          UMBRASINT_CONFIG_DIR: ${{ runner.temp }}/umbra-config
+          UMBRASINT_DATA_DIR: ${{ runner.temp }}/umbra-data
+
+  build:
+    name: Package build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: |
+          python -m pip install --upgrade pip build
+          python -m build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  installer:
+    name: Installer / ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:12", "fedora:41"]
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: System prerequisites
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update
+            apt-get install -y --no-install-recommends python3 python3-venv git ca-certificates
+          else
+            dnf install -y python3 python3-pip git ca-certificates
+          fi
+      - name: Install and smoke test
+        run: |
+          ./scripts/install.sh --minimal --venv /tmp/umbra-venv --prefix /tmp/umbra-prefix
+          /tmp/umbra-prefix/bin/umbra --json version
+          /tmp/umbra-prefix/bin/umbra --json doctor
+
+  container:
+    name: Container image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build --tag umbrasint:ci .
+      - name: Start and probe health endpoint
+        run: |
+          docker run --detach --name umbrasint-ci --publish 127.0.0.1:8787:8787 \
+            --env UMBRA_WEB_TOKEN=ci-token umbrasint:ci
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8787/api/health >/dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs umbrasint-ci
+          exit 1
+      - name: Stop container
+        if: always()
+        run: docker rm --force umbrasint-ci || true

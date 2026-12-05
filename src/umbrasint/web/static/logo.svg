@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">UMBRASINT ghost icon</title>
+  <desc id="desc">A white ghost wearing a black fedora with a purple band inside a purple ring.</desc>
+  <defs>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="0.55" stop-color="#a855f7"/>
+      <stop offset="1" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="ghost" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.55" stop-color="#f4efff"/>
+      <stop offset="1" stop-color="#c9b2f6"/>
+    </linearGradient>
+    <linearGradient id="hat" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#1b1326"/>
+      <stop offset="0.5" stop-color="#0b0712"/>
+      <stop offset="1" stop-color="#020104"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <circle cx="256" cy="252" r="184" fill="none" stroke="url(#ring)" stroke-width="13" opacity="0.95" filter="url(#glow)"/>
+
+  <path d="M188 198
+           C188 160 214 138 256 138
+           C300 138 326 162 326 200
+           L334 292
+           C336 314 320 326 304 312
+           C292 301 284 304 276 318
+           C268 334 250 338 238 324
+           C226 310 216 312 206 326
+           C194 342 176 334 174 316
+           C170 292 180 250 178 226
+           C176 212 181 203 188 198 Z"
+        fill="url(#ghost)"/>
+
+  <path d="M190 198
+           C205 188 228 183 256 183
+           C284 183 307 188 322 198
+           C314 224 292 236 256 236
+           C220 236 198 224 190 198 Z"
+        fill="#efe6ff" opacity="0.55"/>
+
+  <path d="M132 207
+           C162 178 216 164 256 164
+           C296 164 350 178 380 207
+           C350 228 302 238 256 238
+           C210 238 162 228 132 207 Z"
+        fill="#07040c" stroke="#2b1744" stroke-width="4"/>
+
+  <path d="M204 198
+           C204 152 220 118 256 112
+           C292 106 310 146 312 198
+           C288 210 270 214 256 214
+           C240 214 220 210 204 198 Z"
+        fill="url(#hat)"/>
+
+  <path d="M204 184
+           C226 196 286 196 312 184
+           L312 201
+           C286 214 226 214 204 201 Z"
+        fill="#6d28d9"/>
+
+  <path d="M208 244
+           L250 254
+           L244 284
+           L214 274 Z"
+        fill="#07040c"/>
+  <path d="M304 244
+           L262 254
+           L268 284
+           L298 274 Z"
+        fill="#07040c"/>
+
+  <path d="M196 224
+           C214 216 236 212 256 212
+           C276 212 298 216 316 224"
+        fill="none" stroke="#ffffff" stroke-width="3" opacity="0.18"/>
+
+  <path d="M184 300
+           C202 314 218 310 230 322
+           C242 336 262 334 272 318
+           C282 304 294 302 306 314
+           C316 324 326 322 332 312"
+        fill="none" stroke="#a855f7" stroke-width="7" opacity="0.35"/>
+</svg>

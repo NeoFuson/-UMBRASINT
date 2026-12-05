@@ -1,0 +1,43 @@
+name: Feature request
+description: Propose a focused improvement that fits the project's safety and evidence rules.
+title: "[feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        UMBRASINT does not add credential/mailbox probing, exploitation, automatic file uploads, or fabricated integrations. Explain how the proposal respects provenance and consent.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What user problem does this solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: Describe the behavior, CLI/API surface, and data provenance.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: textarea
+    id: risks
+    attributes:
+      label: Privacy, legal, and safety considerations
+      description: Provider terms, consent, rate limits, false-positive risk, and data retention.
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: This proposal uses legitimate public sources or user-supplied files only.
+          required: true
+        - label: This proposal does not require hidden network calls or automatic uploads.
+          required: true

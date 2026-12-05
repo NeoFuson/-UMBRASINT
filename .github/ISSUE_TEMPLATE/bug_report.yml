@@ -1,0 +1,64 @@
+name: Bug report
+description: Report a reproducible defect in UMBRASINT.
+title: "[bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include real credentials, personal data, or third-party indicators. For security vulnerabilities, follow SECURITY.md instead of opening a public issue.
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Exact commands, module, target type, and options. Use synthetic targets where possible.
+      placeholder: |
+        1. umbra init
+        2. umbra dns example.com --local-only
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Observed output
+      description: Paste relevant output with secrets removed. JSON output is preferred.
+      render: shell
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: UMBRASINT version
+      description: Output of `umbra --json version`.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, architecture, Python version, install method (pip/venv/Termux), and profile.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Diagnostics
+      description: Output of `umbra --json doctor` with sensitive paths redacted.
+      render: json
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I removed credentials and personal data from this report.
+          required: true
+        - label: This is not a security vulnerability (those follow SECURITY.md).
+          required: true

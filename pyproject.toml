@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "umbrasint"
+version = "0.2.0rc1"
+description = "Local-first, evidence-driven OSINT intelligence framework"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "UMBRASINT contributors" }]
+keywords = ["osint", "security", "dns", "rdap", "threat-intelligence"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+]
+dependencies = [
+  "typer>=0.15,<1",
+  "rich>=13.7,<15",
+  "httpx>=0.27,<1",
+  "pydantic>=2.9,<3",
+  "dnspython>=2.7,<3",
+]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+metadata = ["Pillow>=10,<13", "pypdf>=4,<7"]
+phone = ["phonenumbers>=8.13,<10"]
+keyring = ["keyring>=25,<26"]
+dev = [
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.24,<2",
+  "ruff>=0.8,<1",
+  "mypy>=1.13,<2",
+  "build>=1.2,<2",
+]
+
+[project.scripts]
+umbra = "umbrasint.cli.main:app"
+
+[project.urls]
+Documentation = "https://github.com/umbrasint/umbrasint#readme"
+Source = "https://github.com/umbrasint/umbrasint"
+Issues = "https://github.com/umbrasint/umbrasint/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+umbrasint = ["web/static/**/*", "py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = [
+  "live: optional tests that access public network services",
+  "web: tests requiring optional web dependencies",
+]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008", "E501"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false
+ignore_missing_imports = true
+packages = ["umbrasint"]

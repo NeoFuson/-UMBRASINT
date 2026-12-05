@@ -1,0 +1,1 @@
+"""Independently testable investigation modules."""

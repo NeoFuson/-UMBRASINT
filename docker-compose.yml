@@ -1,0 +1,40 @@
+# Local-only deployment. The port is published on 127.0.0.1 so the console is
+# never reachable from the network unless you change that mapping on purpose.
+#
+#   cp .env.example .env
+#   # set UMBRA_WEB_TOKEN to a long random value
+#   docker compose up --build
+#
+services:
+  umbrasint:
+    build: .
+    image: umbrasint:local
+    container_name: umbrasint
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      UMBRA_WEB_TOKEN: ${UMBRA_WEB_TOKEN:?set UMBRA_WEB_TOKEN in .env or the environment}
+      UMBRASINT_CONFIG_DIR: /data/config
+      UMBRASINT_DATA_DIR: /data
+    volumes:
+      - umbrasint-data:/data
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8787/api/health', timeout=3).read()",
+        ]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+volumes:
+  umbrasint-data:
