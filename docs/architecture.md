@@ -33,7 +33,7 @@ CLI (Typer/Rich)          Web (FastAPI + static UI)
 4. Every observation becomes an `Evidence` row. The supplied target itself is stored as `user_provided` evidence.
 5. Provider runs are stored with status, request count, timestamps, and a bounded error message.
 6. The correlation engine derives relationships from evidence metadata.
-7. The investigation becomes `completed` or `partial` (if any issue was recorded). Unexpected failures become `failed` with a stable error message.
+7. The investigation becomes `completed`, `partial` (if any issue was recorded), `partial_timeout` (if a provider hit its budget but the module returned), or `timed_out` (if the global deadline cancelled the module). Unexpected failures become `failed` with a stable error message.
 8. Reports and graph exports are generated from stored rows, not from in-memory claims.
 
 ## Provenance and confidence

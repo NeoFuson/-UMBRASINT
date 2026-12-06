@@ -6,6 +6,24 @@ All notable changes are documented here. The format follows Keep a Changelog and
 
 _No unreleased changes._
 
+## [0.2.0rc2] - 2026-12-06
+
+### Added
+
+- Global investigation timeout and per-provider timeout, configurable through the `network` settings and the global `umbra --timeout` option; the web API accepts the same per-run override.
+- Explicit `timed_out` and `partial_timeout` investigation statuses, plus `timed_out` provider runs with a machine-readable `timeout` issue.
+- Per-provider `duration_ms` and `retry_count`, persisted in existing metadata JSON without a database schema migration, and investigation `duration_ms`, timeout budget, timed-out providers, and cause.
+- Structured `--json` errors on stdout with `error`, `code`, `hint`, and `exit_code`, including CLI usage errors, while diagnostics remain on stderr.
+- CI jobs for clean wheel/sdist installs, container non-root verification, and Compose health, non-root, and volume-persistence checks.
+
+### Changed
+
+- `--json` global timeouts emit the investigation result with `timed_out` status and exit with code 124; partial provider timeouts remain exit code 0 with `partial_timeout`.
+- `project.license` uses the SPDX expression `MIT` with `license-files`, the deprecated MIT classifier was removed, and the build requires setuptools 77 or newer.
+- The test dependency set includes `httpx2` so Starlette's `TestClient` no longer falls back to the deprecated `httpx` path.
+- The container image now copies `LICENSE`, so wheels built inside it keep the SPDX license file.
+- Version bumped to `0.2.0rc2` across package metadata, CLI/API version output, and provider user agents.
+
 ## [0.2.0rc1] - 2026-12-05
 
 ### Fixed

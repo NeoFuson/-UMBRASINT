@@ -6,7 +6,7 @@
 
 UMBRASINT is a local-first, CLI-first, evidence-driven open-source intelligence framework. It collects data only from legitimate public sources and files explicitly supplied by the user. External providers and API keys are optional.
 
-> **Development status:** Alpha (pre-release `0.2.0rc1`). Core behavior is tested locally; platform support claims are limited to environments validated in the repository's CI. For `0.2.0rc1`, the executed environment was Fedora Linux 45 with Python 3.15.2; Termux, Docker/Compose, and the CI OS matrix were not executed in that audit. See [docs/compatibility.md](docs/compatibility.md). Live provider availability and provider terms can change.
+> **Development status:** Alpha (pre-release `0.2.0rc2`). Core behavior is tested locally; platform support claims are limited to environments validated in the repository's CI. For `0.2.0rc2`, the executed environment was Fedora Linux 45 with Python 3.15.2; Termux, Docker/Compose, and the CI OS matrix were not executed in that validation. See [docs/compatibility.md](docs/compatibility.md). Live provider availability and provider terms can change.
 
 ## Features
 
@@ -15,11 +15,12 @@ UMBRASINT is a local-first, CLI-first, evidence-driven open-source intelligence 
 - SQLite-only storage with evidence provenance, provider runs, correlation, and append-only re-runs.
 - Additive schema migrations (v1 → v3), evidence fingerprint deduplication, analyst notes, administrative audit trail, and provider health derived from real local runs.
 - JSON, CSV, Markdown, PDF, and self-contained HTML reports. The PDF text layer is verified by tests, not only by its magic bytes.
+- Bounded execution: per-provider and global investigation timeouts, explicit `timed_out`/`partial_timeout` statuses, cancellation, and persisted duration, retry count, and cause.
 - Evidence-backed graph export: every edge references stored evidence and is classified as `confirmed` or `hypothesis`.
 - Timeline and pivot suggestions derived from stored evidence, plus entity resolution (exact vs. related) and investigation comparison.
 - Strict SSRF defenses, secret redaction, explicit consent for active-submission providers, per-IP rate limiting, authentication lockout, and restrictive CORS.
 - Optional dark local web console sharing the same core; never starts automatically.
-- Docker image, Compose file, and a non-root user installer for Debian, Fedora, Arch, macOS, and Termux. The Docker/Compose path and Termux were **not** validated in the `0.2.0rc1` audit; see [docs/compatibility.md](docs/compatibility.md).
+- Docker image, Compose file, and a non-root user installer for Debian, Fedora, Arch, macOS, and Termux. The Docker/Compose path and Termux were **not** validated in the `0.2.0rc2` validation; see [docs/compatibility.md](docs/compatibility.md).
 - Optional, explicitly enabled Python plugin API.
 
 ## Installation
@@ -171,7 +172,7 @@ MIT. See [LICENSE](LICENSE).
 
 O UMBRASINT é uma plataforma de inteligência de fontes abertas (OSINT), orientada por evidências, que prioriza o uso local e a linha de comando. Ela coleta dados somente de fontes públicas legítimas e de arquivos fornecidos explicitamente pelo usuário. Provedores externos e chaves de API são opcionais.
 
-> **Estado do desenvolvimento:** Alpha (pré-release `0.2.0rc1`). O comportamento principal foi testado localmente; as declarações de suporte a plataformas se limitam aos ambientes validados no CI do repositório. Na auditoria da versão `0.2.0rc1`, o ambiente utilizado foi Fedora Linux 45 com Python 3.15.2; Termux, Docker/Compose e a matriz de sistemas operacionais do CI não foram executados. Consulte [docs/compatibility.md](docs/compatibility.md). A disponibilidade de provedores em tempo real e os termos de uso podem mudar.
+> **Estado do desenvolvimento:** Alpha (pré-release `0.2.0rc2`). O comportamento principal foi testado localmente; as declarações de suporte a plataformas se limitam aos ambientes validados no CI do repositório. Na validação da versão `0.2.0rc2`, o ambiente utilizado foi Fedora Linux 45 com Python 3.15.2; Termux, Docker/Compose e a matriz de sistemas operacionais do CI não foram executados. Consulte [docs/compatibility.md](docs/compatibility.md). A disponibilidade de provedores em tempo real e os termos de uso podem mudar.
 
 ### Recursos
 
@@ -180,11 +181,12 @@ O UMBRASINT é uma plataforma de inteligência de fontes abertas (OSINT), orient
 - Armazenamento exclusivo em SQLite, com proveniência das evidências, execuções de provedores, correlação e reexecuções somente aditivas.
 - Migrações aditivas de esquema (v1 → v3), deduplicação por impressão digital de evidências, notas de analistas, trilha de auditoria administrativa e estado dos provedores derivado de execuções locais reais.
 - Relatórios em JSON, CSV, Markdown, PDF e HTML autocontido. A camada de texto do PDF é verificada por testes, não apenas por seus bytes mágicos.
+- Execução limitada: timeouts por provedor e por investigação, estados explícitos `timed_out`/`partial_timeout`, cancelamento e persistência de duração, tentativas e causa.
 - Exportação de grafos baseada em evidências: cada aresta referencia evidências armazenadas e é classificada como `confirmed` (confirmada) ou `hypothesis` (hipótese).
 - Sugestões de linha do tempo e pivôs derivadas das evidências armazenadas, além de resolução de entidades (exata vs. relacionada) e comparação de investigações.
 - Proteções rigorosas contra SSRF, redação de segredos, consentimento explícito para provedores que enviam dados ativamente, limitação de requisições por IP, bloqueio após falhas de autenticação e CORS restritivo.
 - Console web local opcional, compartilhando o mesmo núcleo; nunca é iniciado automaticamente.
-- Imagem Docker, arquivo Compose e instalador para usuário sem privilégios para Debian, Fedora, Arch, macOS e Termux. O fluxo Docker/Compose e o Termux **não** foram validados na auditoria da versão `0.2.0rc1`; consulte [docs/compatibility.md](docs/compatibility.md).
+- Imagem Docker, arquivo Compose e instalador para usuário sem privilégios para Debian, Fedora, Arch, macOS e Termux. O fluxo Docker/Compose e o Termux **não** foram validados na validação da versão `0.2.0rc2`; consulte [docs/compatibility.md](docs/compatibility.md).
 - API opcional de plugins Python, habilitada explicitamente.
 
 ### Instalação

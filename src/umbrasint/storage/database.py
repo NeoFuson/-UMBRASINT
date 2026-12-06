@@ -394,6 +394,8 @@ class Database:
             in {
                 InvestigationStatus.COMPLETED,
                 InvestigationStatus.PARTIAL,
+                InvestigationStatus.PARTIAL_TIMEOUT,
+                InvestigationStatus.TIMED_OUT,
                 InvestigationStatus.FAILED,
                 InvestigationStatus.CANCELLED,
             }
@@ -850,6 +852,11 @@ class Database:
         return [Relationship.model_validate(dict(row)) for row in rows]
 
     def add_provider_run(self, investigation_id: str, run: ProviderRun) -> None:
+        # Duration and retry counters are kept in the existing metadata JSON so
+        # older databases remain readable without a schema migration.
+        metadata = dict(run.metadata)
+        metadata.setdefault("duration_ms", run.duration_ms)
+        metadata.setdefault("retry_count", run.retry_count)
         with self._lock, self.connect():
             self.connect().execute(
                 """INSERT INTO provider_runs
@@ -864,7 +871,7 @@ class Database:
                     isoformat(run.completed_at) if run.completed_at else None,
                     run.error,
                     run.request_count,
-                    json_dumps(run.metadata),
+                    json_dumps(metadata),
                 ),
             )
             self._record_provider_health(run)
@@ -1021,7 +1028,7 @@ class Database:
             if run.status == "completed":
                 failures = 0
                 last_success = completed
-            elif run.status in {"failed", "rate_limited"}:
+            elif run.status in {"failed", "rate_limited", "timed_out"}:
                 failures += 1
                 last_failure = completed
             self.connect().execute(

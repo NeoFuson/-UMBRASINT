@@ -79,6 +79,7 @@ async def test_retry_after_and_malformed_json(monkeypatch: pytest.MonkeyPatch) -
     async with HttpService(PROFILES[Profile.LITE], transport=httpx.MockTransport(handler)) as http:
         assert await http.get_json("https://provider.test/retry", provider="test") == {"ok": True}
         assert calls == 2
+        assert http.retry_count("test") == 1
         with pytest.raises(ProviderError, match="valid JSON"):
             await http.get_json("https://provider.test/bad", provider="test")
 

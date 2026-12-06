@@ -40,6 +40,8 @@ class InvestigationStatus(StrEnum):
     RUNNING = "running"
     COMPLETED = "completed"
     PARTIAL = "partial"
+    PARTIAL_TIMEOUT = "partial_timeout"
+    TIMED_OUT = "timed_out"
     FAILED = "failed"
     CANCELLED = "cancelled"
 
@@ -124,11 +126,13 @@ class Issue(BaseModel):
 class ProviderRun(BaseModel):
     provider: str
     target: str
-    status: Literal["completed", "failed", "skipped", "rate_limited"]
+    status: Literal["completed", "failed", "skipped", "rate_limited", "timed_out"]
     started_at: datetime = Field(default_factory=utcnow)
     completed_at: datetime | None = None
     error: str | None = None
     request_count: int = 0
+    retry_count: int = 0
+    duration_ms: float | None = None
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 

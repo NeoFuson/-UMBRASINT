@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import importlib
+import time
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Any
 
 from umbrasint.core.exceptions import ValidationError
@@ -14,6 +16,7 @@ from umbrasint.core.settings import Settings
 from umbrasint.plugins import PluginManager, plugin_registry
 from umbrasint.providers.base import BaseProvider, CollectionContext, ProviderOutcome
 from umbrasint.security.credentials import CredentialStore
+from umbrasint.utils.time import utcnow
 
 PROVIDER_CLASSES: dict[str, tuple[str, str]] = {
     "rdap": ("umbrasint.providers.rdap", "RDAPProvider"),
@@ -126,10 +129,79 @@ class ProviderRegistry:
         if progress and providers:
             progress("providers_planned", f"{len(providers)} providers queued")
 
+        def timeout_outcome(
+            provider: BaseProvider,
+            *,
+            started_at: datetime,
+            started: float,
+            budget: float,
+            cause: str,
+        ) -> ProviderOutcome:
+            message = (
+                f"Provider exceeded its {budget:g}s time budget"
+                if cause == "provider_timeout"
+                else "Investigation deadline reached before the provider completed"
+            )
+            duration_ms = round((time.monotonic() - started) * 1000, 1)
+            return ProviderOutcome(
+                run=ProviderRun(
+                    provider=provider.name,
+                    target=f"{target.type}:{target.value}",
+                    status="timed_out",
+                    started_at=started_at,
+                    completed_at=utcnow(),
+                    error=message,
+                    request_count=self.http.request_count(provider.name),
+                    retry_count=self.http.retry_count(provider.name),
+                    duration_ms=duration_ms,
+                    metadata={"cause": cause, "timeout_seconds": round(budget, 3)},
+                ),
+                issue=Issue(
+                    source=provider.name,
+                    message=message,
+                    code="timeout",
+                    retryable=True,
+                ),
+            )
+
         async def run_one(provider: BaseProvider) -> ProviderOutcome:
             if progress:
                 progress("provider_started", provider.name)
-            outcome = await provider.run(target, context)
+            started_at = utcnow()
+            started = time.monotonic()
+            budget = context.provider_timeout
+            cause = "provider_timeout"
+            if context.deadline is not None:
+                remaining = context.deadline - started
+                if budget is None or remaining < budget:
+                    budget = remaining
+                    cause = "investigation_deadline"
+            if budget is not None and budget <= 0:
+                if progress:
+                    progress("provider_timed_out", provider.name)
+                return timeout_outcome(
+                    provider,
+                    started_at=started_at,
+                    started=started,
+                    budget=0.0,
+                    cause="investigation_deadline",
+                )
+            try:
+                if budget is None:
+                    outcome = await provider.run(target, context)
+                else:
+                    outcome = await asyncio.wait_for(provider.run(target, context), timeout=budget)
+            except TimeoutError:
+                assert budget is not None
+                if progress:
+                    progress("provider_timed_out", provider.name)
+                return timeout_outcome(
+                    provider,
+                    started_at=started_at,
+                    started=started,
+                    budget=budget,
+                    cause=cause,
+                )
             if progress:
                 progress("provider_completed", provider.name)
             return outcome

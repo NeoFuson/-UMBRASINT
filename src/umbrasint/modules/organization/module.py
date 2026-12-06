@@ -48,6 +48,9 @@ class OrganizationModule(BaseModule):
                 max_items=context.collection.max_items,
                 active_submission_consent=context.collection.active_submission_consent,
                 options={**context.collection.options, "github_exact": True},
+                progress=context.collection.progress,
+                provider_timeout=context.collection.provider_timeout,
+                deadline=context.collection.deadline,
             )
         batch = await context.providers.collect_many(providers, organization_target, collection)
         result.evidence.extend(batch.evidence)

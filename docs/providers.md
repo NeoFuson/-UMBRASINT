@@ -81,6 +81,7 @@ Each provider call is wrapped by `BaseProvider.run()`:
 - `ProviderError` becomes a `failed` or `rate_limited` run with a bounded message.
 - Unexpected adapter exceptions become `adapter_error`; response bodies and credentials are not echoed.
 - A provider failure never aborts other providers or discards already collected evidence.
+- Each provider is bounded by the profile's `provider_timeout` and by the remaining global investigation budget. A provider still running at that boundary is cancelled and recorded as `timed_out` with a `timeout` issue, while other providers continue.
 - HTTP 429 respects `Retry-After` when present and records a rate-limit status.
 - Repeated failures open a per-provider circuit breaker for the current process.
 

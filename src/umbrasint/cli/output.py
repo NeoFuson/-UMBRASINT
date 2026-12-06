@@ -18,6 +18,8 @@ class AppState:
     json_output: bool = False
     quiet: bool = False
     verbose: bool = False
+    timeout: float | None = None
+    json_emitted: bool = False
 
 
 def state_of(ctx: typer.Context) -> AppState:
@@ -37,6 +39,7 @@ def emit(ctx: typer.Context, data: Any, *, rendered: Any | None = None) -> None:
                 for item in data
             ]
         typer.echo(json.dumps(data, ensure_ascii=False, default=str))
+        state.json_emitted = True
     elif not state.quiet:
         console.print(rendered if rendered is not None else data)
 

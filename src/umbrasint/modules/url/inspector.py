@@ -57,7 +57,7 @@ class SafeWebInspector:
             follow_redirects=False,
             trust_env=False,
             headers={
-                "User-Agent": "UMBRASINT/0.2.0rc1 (public URL metadata investigation)",
+                "User-Agent": "UMBRASINT/0.2.0rc2 (public URL metadata investigation)",
                 "Accept": "text/html,application/xhtml+xml,application/json;q=0.8,*/*;q=0.2",
             },
         )

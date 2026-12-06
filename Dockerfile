@@ -16,7 +16,7 @@ WORKDIR /app
 
 # Copy metadata first so dependency installation is cached independently of
 # source edits.
-COPY pyproject.toml README.md ./
+COPY pyproject.toml README.md LICENSE ./
 COPY src ./src
 
 RUN python -m pip install --no-cache-dir --upgrade pip \

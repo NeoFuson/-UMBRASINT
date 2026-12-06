@@ -8,6 +8,12 @@ import sys
 from typing import Any
 
 import typer
+
+try:  # Typer 0.29+ vendors Click; older releases depend on the standalone package.
+    from typer._click.exceptions import UsageError as ClickUsageError
+except ImportError:  # pragma: no cover - compatibility with older Typer releases
+    from click.exceptions import UsageError as ClickUsageError  # type: ignore[assignment]
+
 from rich.panel import Panel
 from rich.table import Table
 
@@ -26,19 +32,109 @@ from umbrasint.core.settings import (
 from umbrasint.security.credentials import CredentialStore
 from umbrasint.storage.database import Database
 
+_last_state: AppState | None = None
+
+
+def _active_state() -> AppState | None:
+    """Return the state captured by the main callback, if it has run yet."""
+    return _last_state
+
+
+def _json_requested(argv: list[str] | None = None) -> bool:
+    state = _active_state()
+    if state is not None:
+        return state.json_output
+    if argv is None:
+        argv = sys.argv[1:]
+    return "--json" in argv
+
+
+def _invocation_argv(args: tuple[Any, ...], kwargs: dict[str, Any]) -> list[str] | None:
+    """Return explicitly supplied CLI arguments, if any, for pre-parse detection."""
+    candidate = kwargs.get("args")
+    if candidate is None and args:
+        candidate = args[0]
+    if isinstance(candidate, (list, tuple)):
+        return [str(item) for item in candidate]
+    return None
+
+
+def _emit_error_json(
+    code: str,
+    message: str,
+    *,
+    hint: str | None = None,
+    exit_code: int = 1,
+) -> None:
+    payload: dict[str, Any] = {"error": message, "code": code, "exit_code": exit_code}
+    if hint:
+        payload["hint"] = hint
+    typer.echo(json.dumps(payload, ensure_ascii=False, default=str))
+
 
 class UmbraTyper(typer.Typer):
     def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        global _last_state
+        _last_state = None
+        json_requested = _json_requested(_invocation_argv(args, kwargs))
+        call_kwargs = dict(kwargs)
+        if json_requested:
+            # Let usage errors propagate so they can be rendered as one JSON
+            # document on stdout instead of Click's human-readable stderr text.
+            call_kwargs["standalone_mode"] = False
         try:
-            return super().__call__(*args, **kwargs)
+            result = super().__call__(*args, **call_kwargs)
+            if (
+                json_requested
+                and isinstance(result, int)
+                and not isinstance(result, bool)
+                and result != 0
+            ):
+                raise SystemExit(result)
+            return result
+        except ClickUsageError as exc:
+            if not json_requested:
+                raise
+            state = _active_state()
+            if not (state and state.json_emitted):
+                _emit_error_json(
+                    type(exc).__name__,
+                    exc.format_message(),
+                    exit_code=exc.exit_code,
+                )
+            raise SystemExit(exc.exit_code) from None
+        except typer.Abort:
+            if not json_requested:
+                raise
+            state = _active_state()
+            if not (state and state.json_emitted):
+                _emit_error_json("Abort", "Aborted.", exit_code=1)
+            raise SystemExit(1) from None
         except KeyboardInterrupt:
-            err_console.print("\n[yellow]Interrupted. Ongoing work was cancelled.[/yellow]")
-            raise typer.Exit(130) from None
+            state = _active_state()
+            if _json_requested() and not (state and state.json_emitted):
+                _emit_error_json(
+                    "KeyboardInterrupt",
+                    "Interrupted. Ongoing work was cancelled.",
+                    exit_code=130,
+                )
+            else:
+                err_console.print("\n[yellow]Interrupted. Ongoing work was cancelled.[/yellow]")
+            raise SystemExit(130) from None
         except UmbraError as exc:
-            err_console.print(f"[red]Error:[/red] {exc.message}")
-            if exc.hint:
-                err_console.print(f"[dim]{exc.hint}[/dim]")
-            raise typer.Exit(exc.exit_code) from None
+            state = _active_state()
+            if _json_requested() and not (state and state.json_emitted):
+                _emit_error_json(
+                    type(exc).__name__,
+                    exc.message,
+                    hint=exc.hint,
+                    exit_code=exc.exit_code,
+                )
+            else:
+                err_console.print(f"[red]Error:[/red] {exc.message}")
+                if exc.hint:
+                    err_console.print(f"[dim]{exc.hint}[/dim]")
+            raise SystemExit(exc.exit_code) from None
 
 
 app = UmbraTyper(
@@ -60,8 +156,20 @@ def main_callback(
     json_output: bool = typer.Option(False, "--json", help="Emit machine-readable JSON."),
     quiet: bool = typer.Option(False, "--quiet", "-q", help="Suppress human-readable output."),
     verbose: bool = typer.Option(False, "--verbose", "-v", help="Show additional diagnostics."),
+    timeout: float | None = typer.Option(
+        None,
+        "--timeout",
+        help="Global investigation timeout in seconds (overrides the active profile).",
+    ),
 ) -> None:
-    ctx.obj = AppState(json_output=json_output, quiet=quiet, verbose=verbose)
+    global _last_state
+    ctx.obj = AppState(
+        json_output=json_output,
+        quiet=quiet,
+        verbose=verbose,
+        timeout=timeout,
+    )
+    _last_state = ctx.obj
     if ctx.invoked_subcommand is None:
         if json_output:
             emit(
@@ -132,15 +240,20 @@ def doctor(ctx: typer.Context) -> None:
         settings = load_settings()
         checks.append({"check": "configuration", "status": "ok", "detail": str(config_path())})
     except UmbraError as exc:
-        emit(
-            ctx,
-            {
-                "checks": [
-                    *checks,
-                    {"check": "configuration", "status": "fail", "detail": exc.message},
-                ]
-            },
-        )
+        checks.append({"check": "configuration", "status": "fail", "detail": exc.message})
+        if state_of(ctx).json_output:
+            emit(
+                ctx,
+                {
+                    "platform": platform_summary(),
+                    "checks": checks,
+                    "error": exc.message,
+                    "hint": exc.hint,
+                    "code": type(exc).__name__,
+                    "exit_code": exc.exit_code,
+                },
+            )
+            raise typer.Exit(exc.exit_code) from None
         raise
     try:
         with Database(settings.database_path) as database:

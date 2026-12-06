@@ -467,9 +467,9 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 
 .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-3); display: inline-block; }
 .status-dot.completed { background: var(--success); }
-.status-dot.partial { background: var(--warning); }
+.status-dot.partial, .status-dot.partial_timeout { background: var(--warning); }
 .status-dot.running, .status-dot.pending { background: var(--info); }
-.status-dot.failed { background: var(--danger); }
+.status-dot.failed, .status-dot.timed_out { background: var(--danger); }
 .status-dot.cancelled { background: var(--text-3); }
 
 .status-badge {
@@ -487,12 +487,12 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); }
 .status-badge.completed { color: var(--success); border-color: rgba(53, 201, 149, 0.3); }
 .status-badge.completed::before { background: var(--success); }
-.status-badge.partial { color: var(--warning); border-color: rgba(233, 184, 92, 0.3); }
-.status-badge.partial::before { background: var(--warning); }
+.status-badge.partial, .status-badge.partial_timeout { color: var(--warning); border-color: rgba(233, 184, 92, 0.3); }
+.status-badge.partial::before, .status-badge.partial_timeout::before { background: var(--warning); }
 .status-badge.running, .status-badge.pending { color: var(--info); border-color: rgba(109, 169, 247, 0.3); }
 .status-badge.running::before, .status-badge.pending::before { background: var(--info); animation: pulse 1.4s ease-in-out infinite; }
-.status-badge.failed { color: var(--danger); border-color: rgba(230, 106, 118, 0.3); }
-.status-badge.failed::before { background: var(--danger); }
+.status-badge.failed, .status-badge.timed_out { color: var(--danger); border-color: rgba(230, 106, 118, 0.3); }
+.status-badge.failed::before, .status-badge.timed_out::before { background: var(--danger); }
 .status-badge.cancelled { color: var(--text-3); }
 
 /* ---------------------------------------------------------------- empty */
@@ -713,8 +713,8 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .badge.unverified { color: var(--text-2); }
 .badge.conflicting { color: var(--danger); border-color: rgba(230, 106, 118, 0.3); }
 .badge.completed, .badge.success { color: var(--success); border-color: rgba(53, 201, 149, 0.3); }
-.badge.partial, .badge.rate_limited { color: var(--warning); border-color: rgba(233, 184, 92, 0.3); }
-.badge.failed { color: var(--danger); border-color: rgba(230, 106, 118, 0.3); }
+.badge.partial, .badge.partial_timeout, .badge.rate_limited { color: var(--warning); border-color: rgba(233, 184, 92, 0.3); }
+.badge.failed, .badge.timed_out { color: var(--danger); border-color: rgba(230, 106, 118, 0.3); }
 .badge.skipped { color: var(--text-3); }
 .badge.running { color: var(--info); border-color: rgba(109, 169, 247, 0.3); }
 

@@ -2,7 +2,7 @@
 
 UMBRASINT runs on Termux with the `lite` profile by default. The core is pure Python; optional native extras are not required.
 
-> **Validation status (`0.2.0rc1`):** these instructions are documented but were
+> **Validation status (`0.2.0rc2`):** these instructions are documented but were
 > **not validated on a real Termux/Android device**. The `lite` profile and the
 > CISA KEV full-catalog path were validated on Linux only. See
 > [compatibility.md](compatibility.md).

@@ -25,6 +25,8 @@ class Profile(StrEnum):
 class ProfileLimits(BaseModel):
     max_concurrency: int
     timeout: float
+    provider_timeout: float
+    investigation_timeout: float
     max_response_size: int
     max_redirects: int
     max_dns_records: int
@@ -37,6 +39,8 @@ PROFILES: dict[Profile, ProfileLimits] = {
     Profile.LITE: ProfileLimits(
         max_concurrency=2,
         timeout=8,
+        provider_timeout=15,
+        investigation_timeout=90,
         max_response_size=1_048_576,
         max_redirects=2,
         max_dns_records=100,
@@ -47,6 +51,8 @@ PROFILES: dict[Profile, ProfileLimits] = {
     Profile.BALANCED: ProfileLimits(
         max_concurrency=5,
         timeout=12,
+        provider_timeout=30,
+        investigation_timeout=150,
         max_response_size=2_097_152,
         max_redirects=3,
         max_dns_records=300,
@@ -57,6 +63,8 @@ PROFILES: dict[Profile, ProfileLimits] = {
     Profile.PERFORMANCE: ProfileLimits(
         max_concurrency=12,
         timeout=20,
+        provider_timeout=45,
+        investigation_timeout=240,
         max_response_size=8_388_608,
         max_redirects=5,
         max_dns_records=1000,
@@ -87,6 +95,8 @@ class NetworkSettings(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     timeout: float | None = Field(default=None, gt=0, le=120)
+    provider_timeout: float | None = Field(default=None, gt=0, le=300)
+    investigation_timeout: float | None = Field(default=None, gt=0, le=600)
     max_redirects: int | None = Field(default=None, ge=0, le=10)
     max_response_size: int | None = Field(default=None, ge=1024, le=33_554_432)
     max_concurrency: int | None = Field(default=None, ge=1, le=32)
@@ -162,7 +172,14 @@ class Settings(BaseModel):
         return base.model_copy(
             update={
                 key: value
-                for key in ("timeout", "max_redirects", "max_response_size", "max_concurrency")
+                for key in (
+                    "timeout",
+                    "provider_timeout",
+                    "investigation_timeout",
+                    "max_redirects",
+                    "max_response_size",
+                    "max_concurrency",
+                )
                 if (value := getattr(self.network, key)) is not None
             }
         )

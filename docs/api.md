@@ -86,6 +86,7 @@ Request fields:
 | `local_only` | boolean | Disable external providers |
 | `consent_external` | boolean | Required for active-submission providers |
 | `options` | object | Module-specific options |
+| `timeout` | number or null | Optional global investigation timeout in seconds (overrides the profile) |
 
 Only one investigation runs at a time per process. A concurrent request receives `409` with `{"code":"busy"}`.
 
@@ -93,7 +94,7 @@ Only one investigation runs at a time per process. A concurrent request receives
 
 `POST /api/runs` accepts the same fields as `/api/investigations`, returns `202`, and starts the run in the background. Poll `GET /api/runs/{run_id}` for `status`, `providers_planned`, `providers_completed`, `current_provider`, the resulting `investigation_id`, and bounded event messages. Progress counts provider completions reported by the shared orchestrator; it is not a synthetic percentage, and local collectors may finish without a provider count. A failed job returns a bounded error message and never exposes internal exception details.
 
-Jobs are intentionally process-local and are not persisted as evidence or history: `GET /api/runs/{run_id}` returns `404` after a server restart, and a job interrupted by a restart is **not** reported as completed. Only investigations that finished successfully are stored in SQLite. To follow a run across restarts, use the investigation id and the investigation endpoints instead of the job endpoint.
+Jobs are intentionally process-local and are not persisted as evidence or history: `GET /api/runs/{run_id}` returns `404` after a server restart, and a job interrupted by a restart is **not** reported as completed. Finished investigation records are stored in SQLite with `completed`, `partial`, `partial_timeout`, `timed_out`, `failed`, or `cancelled` status. A run that hits the global deadline returns `timed_out`; a run where individual providers expired but the module returned results returns `partial_timeout`. To follow a run across restarts, use the investigation id and the investigation endpoints instead of the job endpoint.
 
 ```bash
 job=$(curl -s http://127.0.0.1:8787/api/runs \

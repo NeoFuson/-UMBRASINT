@@ -23,6 +23,9 @@ class CollectionContext:
     active_submission_consent: bool = False
     options: dict[str, Any] = field(default_factory=dict)
     progress: Callable[[str, str], None] | None = None
+    provider_timeout: float | None = None
+    # Monotonic deadline shared by every provider in this investigation.
+    deadline: float | None = None
 
 
 @dataclass(slots=True)
@@ -126,11 +129,17 @@ class BaseProvider(ABC):
 
     async def run(self, target: Target, context: CollectionContext) -> ProviderOutcome:
         started = utcnow()
+
+        def elapsed_ms() -> float:
+            return round((utcnow() - started).total_seconds() * 1000, 1)
+
         base_run = ProviderRun(
             provider=self.name,
             target=f"{target.type}:{target.value}",
             status="skipped",
             started_at=started,
+            retry_count=self.http.retry_count(self.name),
+            duration_ms=elapsed_ms(),
         )
         if not self.enabled:
             return ProviderOutcome(
@@ -162,6 +171,8 @@ class BaseProvider(ABC):
                 started_at=started,
                 completed_at=utcnow(),
                 request_count=self.http.request_count(self.name),
+                retry_count=self.http.retry_count(self.name),
+                duration_ms=elapsed_ms(),
                 metadata={"evidence_count": len(evidence)},
             )
             return ProviderOutcome(evidence=evidence, run=run)
@@ -178,6 +189,8 @@ class BaseProvider(ABC):
                     completed_at=utcnow(),
                     error=exc.message,
                     request_count=self.http.request_count(self.name),
+                    retry_count=self.http.retry_count(self.name),
+                    duration_ms=elapsed_ms(),
                 ),
                 issue=Issue(
                     source=self.name,
@@ -198,6 +211,8 @@ class BaseProvider(ABC):
                     completed_at=utcnow(),
                     error=message,
                     request_count=self.http.request_count(self.name),
+                    retry_count=self.http.retry_count(self.name),
+                    duration_ms=elapsed_ms(),
                 ),
                 issue=Issue(source=self.name, message=message, code="adapter_error"),
             )

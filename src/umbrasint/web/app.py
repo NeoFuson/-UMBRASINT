@@ -61,6 +61,7 @@ class RunRequest(BaseModel):
     local_only: bool = False
     consent_external: bool = False
     options: dict[str, Any] = Field(default_factory=dict)
+    timeout: float | None = Field(default=None, gt=0, le=600)
 
 
 @dataclass
@@ -320,6 +321,7 @@ def create_app(
                         active_submission_consent=payload.consent_external,
                         options=payload.options,
                         progress=lambda event, message: record_job_event(job, event, message),
+                        timeout=payload.timeout,
                     )
             job.investigation_id = outcome.investigation.id
             job.status = outcome.investigation.status.value
@@ -462,7 +464,9 @@ def create_app(
             status = str(run.get("status") or "unknown")
             statuses[status] = statuses.get(status, 0) + 1
         completed = statuses.get("completed", 0)
-        failed = [run for run in runs if run.get("status") in {"failed", "rate_limited"}]
+        failed = [
+            run for run in runs if run.get("status") in {"failed", "rate_limited", "timed_out"}
+        ]
         skipped = [run for run in runs if run.get("status") == "skipped"]
         return {
             "investigation": item.model_dump(mode="json"),
@@ -755,6 +759,7 @@ def create_app(
                         providers=payload.providers,
                         active_submission_consent=payload.consent_external,
                         options=payload.options,
+                        timeout=payload.timeout,
                     )
             return outcome.as_dict()
         finally:

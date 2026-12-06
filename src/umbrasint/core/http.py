@@ -60,7 +60,7 @@ class HttpService:
         *,
         database: Database | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
-        user_agent: str = "UMBRASINT/0.2.0rc1 (+https://github.com/umbrasint/umbrasint)",
+        user_agent: str = "UMBRASINT/0.2.0rc2 (+https://github.com/umbrasint/umbrasint)",
     ) -> None:
         self.limits = limits
         self.database = database
@@ -72,6 +72,7 @@ class HttpService:
         self._last_request: dict[str, float] = {}
         self._circuits: dict[str, Circuit] = {}
         self._request_counts: dict[str, int] = {}
+        self._retry_counts: dict[str, int] = {}
 
     async def __aenter__(self) -> HttpService:
         self._ensure_client()
@@ -101,6 +102,9 @@ class HttpService:
 
     def request_count(self, provider: str) -> int:
         return self._request_counts.get(provider, 0)
+
+    def retry_count(self, provider: str) -> int:
+        return self._retry_counts.get(provider, 0)
 
     def circuit_status(self, provider: str) -> dict[str, Any]:
         circuit = self._circuits.get(provider, Circuit())
@@ -197,6 +201,7 @@ class HttpService:
                     )
                     if not retryable or attempt + 1 >= max_attempts:
                         break
+                    self._retry_counts[provider] = self.retry_count(provider) + 1
                     await self._retry_delay(result, attempt)
                 except (httpx.TimeoutException, httpx.NetworkError) as exc:
                     last_error = ProviderError(
@@ -206,6 +211,7 @@ class HttpService:
                     )
                     if attempt + 1 >= max_attempts:
                         break
+                    self._retry_counts[provider] = self.retry_count(provider) + 1
                     await asyncio.sleep(min(0.25 * (2**attempt) + random.random() * 0.1, 2))
             assert last_error is not None
             if last_error.retryable:

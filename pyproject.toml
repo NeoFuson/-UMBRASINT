@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=69", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "umbrasint"
-version = "0.2.0rc1"
+version = "0.2.0rc2"
 description = "Local-first, evidence-driven OSINT intelligence framework"
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "UMBRASINT contributors" }]
 keywords = ["osint", "security", "dns", "rdap", "threat-intelligence"]
 classifiers = [
   "Development Status :: 3 - Alpha",
   "Environment :: Console",
-  "License :: OSI Approved :: MIT License",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -41,6 +41,9 @@ dev = [
   "ruff>=0.8,<1",
   "mypy>=1.13,<2",
   "build>=1.2,<2",
+  # Starlette's TestClient prefers httpx2; keeping it in the test environment
+  # avoids the deprecated httpx fallback warning.
+  "httpx2>=2.18,<3",
 ]
 
 [project.scripts]

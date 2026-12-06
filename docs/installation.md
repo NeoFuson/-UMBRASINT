@@ -45,9 +45,9 @@ bin directory is not on `PATH`, it prints the `export` line to use.
 
 ## Docker
 
-> **Validation status (`0.2.0rc1`):** the Docker and Compose assets are included,
-> but the build, `docker compose up`, health check, and volume persistence were
-> **not executed** in the `0.2.0rc1` audit. See
+> **Validation status (`0.2.0rc2`):** the Docker and Compose assets are included,
+> and CI now declares build, health, non-root, and volume-persistence checks, but
+> these were **not executed locally** in the `0.2.0rc2` validation. See
 > [compatibility.md](compatibility.md).
 
 The repository includes a non-root image and a loopback-only Compose file.
@@ -87,14 +87,15 @@ Without optional extras the core CLI, DNS/RDAP/crt.sh collection, SQLite storage
 
 ## Validated environments
 
-For `0.2.0rc1`, the only environment executed end-to-end was **Fedora Linux 45
-with Python 3.15.2** (clean wheel/sdist install, CLI, `doctor`, web health, `lite`
-CVE investigation, and v2 → v3 migration on a copy). CI declares
+For `0.2.0rc2`, the only environment executed end-to-end was **Fedora Linux 45
+with Python 3.15.2** (175 tests, Ruff, mypy, clean wheel/sdist installs, CLI,
+structured JSON errors, `doctor`, bounded execution, and web health). CI declares
 `ubuntu-latest`/`macos-latest`/`windows-latest` × Python 3.11/3.12/3.13, plus
-`debian:12`/`fedora:41` installer containers and a container health probe, but
-those jobs were not run in this audit. Termux and Docker/Compose remain
-documented but unvalidated. See [compatibility.md](compatibility.md) for the full
-matrix.
+`debian:12`/`fedora:41` installer containers, a container health/non-root probe,
+clean wheel/sdist installs, and Compose health/non-root/persistence checks, but
+those jobs were not run in this validation. Termux and Docker/Compose remain
+documented but unvalidated locally. See [compatibility.md](compatibility.md) for
+the full matrix.
 
 ## First run
 
@@ -118,7 +119,7 @@ UMBRASINT follows platform conventions and also honors `UMBRASINT_CONFIG_DIR` an
 | Linux | `~/.config/umbrasint/config.toml` | `~/.local/share/umbrasint/` |
 | macOS | `~/Library/Application Support/umbrasint/` | same |
 | Windows | `%APPDATA%\UMBRASINT\` | `%LOCALAPPDATA%\UMBRASINT\` |
-| Termux (not validated on a real device in `0.2.0rc1`) | `~/.config/umbrasint/` unless overridden | `~/.local/share/umbrasint/` unless overridden |
+| Termux (not validated on a real device in `0.2.0rc2`) | `~/.config/umbrasint/` unless overridden | `~/.local/share/umbrasint/` unless overridden |
 
 On Termux, set `UMBRASINT_CONFIG_DIR` and `UMBRASINT_DATA_DIR` if the default home paths are not writable in your setup.
 

@@ -15,6 +15,7 @@ from rich.table import Table
 from umbrasint.cli.main import app, investigations_app
 from umbrasint.cli.output import console, emit, state_of, status
 from umbrasint.core.http import HttpService
+from umbrasint.core.models import InvestigationStatus
 from umbrasint.core.orchestrator import OrchestrationResult, Orchestrator
 from umbrasint.core.settings import Profile, load_settings, save_settings
 from umbrasint.correlation.engine import CorrelationEngine
@@ -63,9 +64,12 @@ def _run(
                 active_submission_consent=consent_external,
                 options=options,
                 progress=progress,
+                timeout=state_of(ctx).timeout,
             )
         )
     _render_outcome(ctx, outcome)
+    if outcome.investigation.status is InvestigationStatus.TIMED_OUT:
+        raise typer.Exit(124)
 
 
 def _render_outcome(ctx: typer.Context, outcome: OrchestrationResult) -> None:
@@ -758,9 +762,12 @@ def investigations_resume(ctx: typer.Context, investigation_id: str) -> None:
                 stored.target_value,
                 resume_id=stored.id,
                 progress=lambda _event, message: status(ctx, message),
+                timeout=state_of(ctx).timeout,
             )
         )
     _render_outcome(ctx, outcome)
+    if outcome.investigation.status is InvestigationStatus.TIMED_OUT:
+        raise typer.Exit(124)
 
 
 @app.command()

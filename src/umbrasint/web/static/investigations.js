@@ -521,7 +521,11 @@ export async function runInvestigation(event) {
     });
     sessionStorage.setItem("umbrasint.run", job.id);
     const finished = await waitForRun(job.id);
-    if (finished.status === "failed" || finished.status === "cancelled") {
+    if (
+      finished.status === "failed" ||
+      finished.status === "cancelled" ||
+      finished.status === "timed_out"
+    ) {
       throw new Error(finished.error || "Investigation did not complete.");
     }
     if (!finished.investigation_id) {

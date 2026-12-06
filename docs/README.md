@@ -8,5 +8,7 @@
 - [Local API](api.md) — endpoints, authentication, run requests, errors.
 - [Termux](termux.md) — Android installation, storage, battery, troubleshooting.
 - [Development](development.md) — tests, lint, module/provider/plugin workflow, CI.
+- [Compatibility](compatibility.md) — executed, CI-declared, and unvalidated environments.
+- [Release notes](releases/v0.2.0rc2.md) — `0.2.0rc2` changes, artifacts, and validation status.
 
 Project policies: [CONTRIBUTING](../CONTRIBUTING.md), [SECURITY](../SECURITY.md), [CODE_OF_CONDUCT](../CODE_OF_CONDUCT.md), [CHANGELOG](../CHANGELOG.md).

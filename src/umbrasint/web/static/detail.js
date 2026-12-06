@@ -179,7 +179,7 @@ function renderSummary(item, summary, counts, sources, coverage, failed, skipped
   let text = `${intro} ${evidenceCount} evidence ${evidenceCount === 1 ? "record" : "records"} across ${sources.length} ${sourceLabel}. `;
   if (coverage.total) {
     text += `${coverage.completed} of ${coverage.total} provider runs completed`;
-    if (failed.length) text += `, ${failed.length} failed or rate-limited`;
+    if (failed.length) text += `, ${failed.length} failed, timed-out, or rate-limited`;
     if (skipped.length) text += `, ${skipped.length} skipped`;
     text += ".";
   } else {
@@ -223,9 +223,11 @@ function renderCoverage(coverage, failed, skipped) {
   const failedCount = failed.length;
   const skippedCount = skipped.length;
   const rateLimited = failed.filter((run) => run.status === "rate_limited").length;
+  const timedOut = failed.filter((run) => run.status === "timed_out").length;
   for (const [label, value] of [
     ["completed", coverage.completed || 0],
-    ["failed", failedCount - rateLimited],
+    ["failed", failedCount - rateLimited - timedOut],
+    ["timed out", timedOut],
     ["rate limited", rateLimited],
     ["skipped", skippedCount],
   ]) {

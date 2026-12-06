@@ -163,6 +163,8 @@ export function statusMeta(status) {
   const labels = {
     completed: "Completed",
     partial: "Partial",
+    partial_timeout: "Partial timeout",
+    timed_out: "Timed out",
     running: "Running",
     failed: "Failed",
     cancelled: "Cancelled",
