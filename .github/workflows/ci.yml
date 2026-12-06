@@ -146,11 +146,11 @@ jobs:
   compose:
     name: Compose health, non-root, persistence
     runs-on: ubuntu-latest
+    env:
+      UMBRA_WEB_TOKEN: ci-token
     steps:
       - uses: actions/checkout@v4
       - name: Build and start Compose stack
-        env:
-          UMBRA_WEB_TOKEN: ci-token
         run: docker compose up --detach --build
       - name: Wait for healthy container
         run: |
